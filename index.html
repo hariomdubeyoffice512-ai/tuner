@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Guitar Tuner — The Music Junction</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f5f0e8;
+    --muted: #6b6560;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --red: #e05252;
+    --amber: #e09a2a;
+    --green: #6bbf6b;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .nav-logo img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    filter: brightness(1.1);
+  }
+
+  .nav-logo-fallback {
+    height: 36px;
+    width: 36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: #0d0d0d;
+    font-size: 16px;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nav-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .nav-sub {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-book {
+    padding: 8px 20px;
+    background: var(--gold);
+    color: #0d0d0d;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+  }
+
+  .nav-book:hover { background: var(--gold-light); }
+
+  /* HERO BAND */
+  .hero-band {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .music-notes {
+    display: flex;
+    gap: 20px;
+    font-size: 18px;
+    color: var(--gold);
+    opacity: 0.4;
+    animation: scrollNotes 12s linear infinite;
+  }
+
+  @keyframes scrollNotes {
+    0%   { transform: translateX(60px); }
+    100% { transform: translateX(-60px); }
+  }
+
+  /* MAIN */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 24px;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+
+  .tuner-card {
+    width: 100%;
+    max-width: 500px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* CARD HEADER */
+  .card-header {
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    background: linear-gradient(180deg, #1a1a1a 0%, var(--surface) 100%);
+  }
+
+  .card-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  /* NOTE DISPLAY */
+  .note-section {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .note-ring {
+    position: relative;
+    width: 180px; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .ring-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: #1e1e1e;
+    stroke-width: 5;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 0.25s ease, stroke 0.2s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+
+  .note-inner { text-align: center; z-index: 2; }
+
+  .note-char {
+    font-family: 'Playfair Display', serif;
+    font-size: 88px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .note-oct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: -6px;
+    letter-spacing: 1px;
+  }
+
+  .freq-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .freq-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .freq-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* METER */
+  .meter-wrap {
+    width: 100%;
+    padding: 0 32px 24px;
+  }
+
+  .meter-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .meter-bar {
+    position: relative;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .fill-left {
+    position: absolute;
+    right: 50%; top: 0; bottom: 0;
+    background: var(--red);
+    border-radius: 99px 0 0 99px;
+    width: 0;
+    transition: width 0.1s;
+  }
+
+  .fill-right {
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    background: var(--amber);
+    border-radius: 0 99px 99px 0;
+    width: 0;
+    transition: width 0.1s;
+  }
+
+  .meter-center-mark {
+    position: absolute;
+    left: 50%; top: -2px; bottom: -2px;
+    width: 2px;
+    background: var(--gold);
+    transform: translateX(-50%);
+    border-radius: 2px;
+  }
+
+  .cents-info {
+    text-align: center;
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+    transition: color 0.2s;
+  }
+
+  /* WAVEFORM */
+  .wave-wrap {
+    padding: 0 32px 24px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 56px;
+    display: block;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  /* STRINGS */
+  .strings-section {
+    padding: 0 32px 24px;
+  }
+
+  .strings-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .strings-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .str-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 4px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .str-btn.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(201,168,76,0.2);
+  }
+
+  .str-note {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .str-btn.active .str-note { color: var(--gold); }
+
+  .str-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  /* MIC BTN */
+  .btn-section {
+    padding: 0 32px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mic-btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .mic-btn:hover {
+    background: var(--gold-dim);
+  }
+
+  .mic-btn.active {
+    background: rgba(224,82,82,0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .mic-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .mic-btn.active .mic-dot {
+    background: var(--red);
+    animation: blink 1s ease infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .status-txt {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-left {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .footer-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-right a {
+    color: var(--gold);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="https://themusicjunction.in" target="_blank">
+    <img src="https://themusicjunction.in/static/assets/img/TMJ.png"
+         alt="TMJ Logo"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"/>
+    <div class="nav-logo-fallback" style="display:none">T</div>
+    <div class="nav-brand">
+      <div class="nav-name">The Music Junction</div>
+      <div class="nav-sub">Repair · Jampad · Studio</div>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="https://themusicjunction.in" target="_blank">Home</a></li>
+    <li><a href="https://themusicjunction.in/jampad" target="_blank">Jampad</a></li>
+    <li><a href="https://themusicjunction.in/contact" target="_blank">Contact</a></li>
+  </ul>
+
+  <a class="nav-book" href="https://themusicjunction.in/jampad" target="_blank">Book Now</a>
+</nav>
+
+<!-- HERO BAND -->
+<div class="hero-band">
+  <div class="music-notes">♪ ♫ ♩ ♬ ♭ ♮ ♯ ♪ ♫ ♩ ♬ ♭ ♮ ♯ ♪ ♫ ♩ ♬</div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div class="tuner-card">
+
+    <div class="card-header">
+      <div class="card-eyebrow">The Music Junction</div>
+      <div class="card-title">Guitar Tuner</div>
+    </div>
+
+    <div class="note-section">
+      <div class="note-ring">
+        <svg class="ring-svg" viewBox="0 0 180 180">
+          <circle class="ring-track" cx="90" cy="90" r="70"/>
+          <circle class="ring-fill" id="ring-fill" cx="90" cy="90" r="70"/>
+        </svg>
+        <div class="note-inner">
+          <div class="note-char" id="note-char">—</div>
+          <div class="note-oct" id="note-oct"></div>
+        </div>
+      </div>
+
+      <div class="freq-row">
+        <div class="freq-val" id="freq-val">—</div>
+        <div class="freq-unit">Hz</div>
+      </div>
+    </div>
+
+    <div class="meter-wrap">
+      <div class="meter-labels">
+        <span>Flat</span>
+        <span id="cents-info">—</span>
+        <span>Sharp</span>
+      </div>
+      <div class="meter-bar">
+        <div class="fill-left" id="fill-left"></div>
+        <div class="fill-right" id="fill-right"></div>
+        <div class="meter-center-mark"></div>
+      </div>
+    </div>
+
+    <div class="wave-wrap">
+      <canvas id="wave-canvas"></canvas>
+    </div>
+
+    <div class="strings-section">
+      <div class="strings-label">Standard Tuning — E · A · D · G · B · E</div>
+      <div class="strings-row">
+        <div class="str-btn" id="str-E2"><div class="str-note">E</div><div class="str-num">6th</div></div>
+        <div class="str-btn" id="str-A2"><div class="str-note">A</div><div class="str-num">5th</div></div>
+        <div class="str-btn" id="str-D3"><div class="str-note">D</div><div class="str-num">4th</div></div>
+        <div class="str-btn" id="str-G3"><div class="str-note">G</div><div class="str-num">3rd</div></div>
+        <div class="str-btn" id="str-B3"><div class="str-note">B</div><div class="str-num">2nd</div></div>
+        <div class="str-btn" id="str-E4"><div class="str-note">E</div><div class="str-num">1st</div></div>
+      </div>
+    </div>
+
+    <div class="btn-section">
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">
+        <div class="mic-dot" id="mic-dot"></div>
+        <span id="mic-label">Start Tuner</span>
+      </button>
+      <div class="status-txt" id="status-txt">Allow microphone access when prompted</div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <div>
+      <div class="footer-logo">The Music Junction</div>
+      <div class="footer-sub">Birbal Rd, Lajpat Nagar, New Delhi · +91 8076272529</div>
+    </div>
+  </div>
+  <div class="footer-right">
+    <a href="https://themusicjunction.in" target="_blank">themusicjunction.in</a> &nbsp;·&nbsp; © 2025 All Rights Reserved
+  </div>
+</footer>
+
+<script>
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const STRINGS = { 'E2':82.41, 'A2':110.00, 'D3':146.83, 'G3':196.00, 'B3':246.94, 'E4':329.63 };
+
+let audioCtx, analyser, source, animId, running = false;
+const floatBuf = new Float32Array(4096);
+const canvas = document.getElementById('wave-canvas');
+const ctx2d = canvas.getContext('2d');
+
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function detect(buf, sr) {
+  let rms = 0;
+  for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  if (Math.sqrt(rms / buf.length) < 0.008) return -1;
+  const n = buf.length;
+  const ac = new Float32Array(n);
+  for (let lag = 0; lag < n / 2; lag++) {
+    let s = 0;
+    for (let i = 0; i < n / 2; i++) s += buf[i] * buf[i + lag];
+    ac[lag] = s;
+  }
+  let d = 0;
+  while (d < n / 2 - 1 && ac[d] > ac[d + 1]) d++;
+  let maxV = -1, maxI = d;
+  for (let i = d; i < n / 2; i++) { if (ac[i] > maxV) { maxV = ac[i]; maxI = i; } }
+  if (maxI === 0 || maxI >= n / 2 - 1) return -1;
+  const a = ac[maxI - 1], b = ac[maxI], c = ac[maxI + 1];
+  const denom = 2 * b - a - c;
+  const refined = denom === 0 ? maxI : maxI - (c - a) / (2 * denom);
+  return sr / refined;
+}
+
+function closestString(f) {
+  let best = null, bestD = Infinity;
+  for (const [k, v] of Object.entries(STRINGS)) {
+    const d = Math.abs(Math.log2(f / v));
+    if (d < bestD) { bestD = d; best = k; }
+  }
+  return best;
+}
+
+function drawWave() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = canvas.offsetHeight * dpr;
+  ctx2d.scale(dpr, dpr);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteTimeDomainData(data);
+  ctx2d.clearRect(0, 0, W, H);
+  ctx2d.strokeStyle = '#c9a84c';
+  ctx2d.lineWidth = 1.5;
+  ctx2d.beginPath();
+  const step = W / data.length;
+  for (let i = 0; i < data.length; i++) {
+    const y = (data[i] / 128) * (H / 2);
+    i === 0 ? ctx2d.moveTo(0, y) : ctx2d.lineTo(i * step, y);
+  }
+  ctx2d.stroke();
+}
+
+function updateUI(freq) {
+  const noteChar = document.getElementById('note-char');
+  const noteOct  = document.getElementById('note-oct');
+  const freqVal  = document.getElementById('freq-val');
+  const centsInfo= document.getElementById('cents-info');
+  const fillL    = document.getElementById('fill-left');
+  const fillR    = document.getElementById('fill-right');
+  const ring     = document.getElementById('ring-fill');
+
+  Object.keys(STRINGS).forEach(k => document.getElementById('str-' + k).classList.remove('active'));
+
+  if (freq < 60 || freq > 1400) {
+    noteChar.textContent = '—'; noteChar.style.color = '';
+    noteOct.textContent = ''; freqVal.textContent = '—';
+    centsInfo.textContent = '—'; centsInfo.style.color = '';
+    fillL.style.width = '0'; fillR.style.width = '0';
+    ring.style.strokeDashoffset = '440'; ring.style.stroke = '#c9a84c';
+    return;
+  }
+
+  const midi = 12 * Math.log2(freq / 440) + 69;
+  const nearest = Math.round(midi);
+  const note = NOTES[nearest % 12];
+  const octave = Math.floor(nearest / 12) - 1;
+  const cents = Math.round(1200 * Math.log2(freq / midiToFreq(nearest)));
+  const inTune = Math.abs(cents) <= 5;
+  const close  = Math.abs(cents) <= 20;
+
+  const color = inTune ? '#6bbf6b' : close ? '#e09a2a' : '#e05252';
+
+  noteChar.textContent = note;
+  noteChar.style.color = inTune ? '#c9a84c' : color;
+  noteOct.textContent = note + octave;
+  freqVal.textContent = freq.toFixed(1);
+
+  if (inTune) {
+    centsInfo.textContent = '✓ In Tune';
+    centsInfo.style.color = '#6bbf6b';
+  } else {
+    centsInfo.textContent = (cents > 0 ? '+' : '') + cents + ' cents ' + (cents > 0 ? '▲' : '▼');
+    centsInfo.style.color = color;
+  }
+
+  const pct = Math.min(48, Math.abs(cents));
+  if (cents < 0) {
+    fillL.style.width = pct + '%'; fillL.style.background = color;
+    fillR.style.width = '0';
+  } else {
+    fillR.style.width = pct + '%'; fillR.style.background = color;
+    fillL.style.width = '0';
+  }
+
+  const prog = inTune ? 1 : Math.max(0, 1 - Math.abs(cents) / 50);
+  ring.style.strokeDashoffset = 440 * (1 - prog);
+  ring.style.stroke = inTune ? '#c9a84c' : color;
+
+  const closest = closestString(freq);
+  if (closest && inTune) document.getElementById('str-' + closest).classList.add('active');
+}
+
+function loop() {
+  analyser.getFloatTimeDomainData(floatBuf);
+  updateUI(detect(floatBuf, audioCtx.sampleRate));
+  drawWave();
+  animId = requestAnimationFrame(loop);
+}
+
+async function toggleMic() {
+  const btn   = document.getElementById('mic-btn');
+  const label = document.getElementById('mic-label');
+  const st    = document.getElementById('status-txt');
+
+  if (running) {
+    cancelAnimationFrame(animId);
+    if (source) source.disconnect();
+    if (audioCtx) audioCtx.close();
+    running = false;
+    btn.className = 'mic-btn'; label.textContent = 'Start Tuner';
+    st.textContent = 'Allow microphone access when prompted';
+    updateUI(-1);
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+
+  try {
+    st.textContent = 'Requesting microphone...';
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    source = audioCtx.createMediaStreamSource(stream);
+    source.connect(analyser);
+    running = true;
+    btn.className = 'mic-btn active';
+    label.textContent = 'Stop Tuner';
+    st.textContent = 'Listening — play a string near the mic';
+    loop();
+  } catch(e) {
+    st.textContent = 'Microphone access denied. Please allow mic in browser settings.';
+  }
+}
+</script>
+</body>
+</html>
